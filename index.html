@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Dash</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f4f8fc;--grid:#d9e5f2;--ink:#1b2a4a;--card:#fff;--soft:#e8eef7;--y:#ffc93c;--p:#6c4df6;--g:#1fa77a;--r:#e8453c;--on-y:#1b2a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2e;--grid:#1d2944;--ink:#eef3ff;--card:#1b2640;--soft:#27345a;--p:#9a85ff;--g:#3fd1a0;--r:#ff7a70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2e;--grid:#1d2944;--ink:#eef3ff;--card:#1b2640;--soft:#27345a;--p:#9a85ff;--g:#3fd1a0;--r:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:20px 16px 32px}
+h1{font-size:clamp(2.4rem,9vw,3.4rem);margin:8px 0 4px;line-height:1;letter-spacing:-.02em}
+h1 span{display:inline-block;background:var(--y);color:var(--on-y);padding:0 .25em;border-radius:10px;transform:rotate(-2deg)}
+p.lead{font-size:1.1rem;margin:10px 0 22px;max-width:34ch}
+.menu{display:grid;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.lvl:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.lvl b{font-size:1.25rem;display:block}
+.lvl small{font-size:.95rem;opacity:.8}
+.ic{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;font-weight:700;color:#fff}
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:600}
+.bar{flex:1;height:14px;border:3px solid var(--ink);border-radius:99px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.pill{background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:2px 12px;white-space:nowrap}
+.q{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:26px 16px;text-align:center;font-size:clamp(1.5rem,6.5vw,2.2rem);font-weight:700;box-shadow:5px 5px 0 var(--ink);margin-bottom:20px;line-height:1.3;min-height:130px;display:grid;place-items:center}
+.q.word{font-size:clamp(1.1rem,4.6vw,1.4rem);font-weight:600;text-align:left}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:16px 8px;font-size:1.5rem;font-weight:700;min-height:64px}
+.opt:hover:not(:disabled){background:var(--soft)}
+.opt.ok{background:var(--g);color:#fff;border-color:var(--ink)}
+.opt.no{background:var(--r);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;border-radius:14px;padding:12px 14px;font-size:1.05rem;display:none;background:var(--card);border:3px solid var(--ink)}
+.fb.show{display:block}
+.fb b{display:block;font-size:1.2rem;margin-bottom:2px}
+.next,.again{margin-top:14px;width:100%;background:var(--y);color:var(--on-y);border:3px solid var(--ink);border-radius:14px;padding:14px;font-size:1.25rem;font-weight:700;box-shadow:4px 4px 0 var(--ink)}
+.next:active,.again:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.end{text-align:center}
+.stars{font-size:3rem;letter-spacing:6px;margin:6px 0}
+.big{font-size:2.6rem;font-weight:700}
+.link{background:none;border:none;text-decoration:underline;margin-top:14px;font-size:1rem}
+.diff{display:flex;gap:8px;margin:0 0 16px}.diff button{flex:1;background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:1.05rem;font-weight:600}.diff button[aria-pressed="true"]{background:var(--p);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+@keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .3s ease-out}.opt.ok,.opt.no{animation:pop .3s ease-out}.opt.no{animation:shake .3s}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <h1>Math <span>Dash</span></h1>
+  <p class="lead">Pick a difficulty and a level. Answer 10 questions. Build a streak and earn up to 3 stars!</p>
+  <div class="diff" id="diff" role="group" aria-label="Difficulty"><button data-d="0" aria-pressed="false">Easy</button><button data-d="1" aria-pressed="true">Medium</button><button data-d="2" aria-pressed="false">Hard</button></div>
+  <div class="menu" id="menu"></div>
+</section>
+<section id="game" class="hide">
+  <div class="hud"><button class="pill" id="quit" aria-label="Back to levels">Back</button><div class="bar" role="progressbar" aria-label="Progress"><i id="prog"></i></div><div class="pill" id="streak">Streak 0</div><button class="pill" id="snd" aria-label="Sound on" aria-pressed="true">🔊</button></div>
+  <div class="q" id="q" aria-live="polite"></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <button class="next hide" id="next">Next question</button>
+</section>
+<section id="end" class="end hide">
+  <div class="stars" id="stars"></div>
+  <div class="big" id="score"></div>
+  <p class="lead" id="msg" style="margin:8px auto 16px"></p>
+  <button class="again" id="again">Play this level again</button>
+  <button class="link" id="home2">Choose another level</button>
+</section>
+</main>
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[R(0,a.length-1)];
+function numOpts(ans,spread,neg){
+  const s=new Set([ans]);let t=0;
+  while(s.size<4&&t++<60){const d=pick([1,-1,2,-2,10,-10,R(2,spread||6),-R(2,spread||6)]);const v=ans+d;if(v>=0||neg)s.add(v)}
+  let k=1;while(s.size<4)s.add(ans+k++);
+  return shuffle([...s]);
+}
+const names=["Maya","Arjun","Zoe","Kabir","Lina","Omar","Priya","Leo"];
+const fr=(n,d)=>`${n}/${d}`;
+function fo(ans,c){const s=[ans];c.forEach(x=>{if(!s.includes(x)&&s.length<4)s.push(x)});const[n,dn]=ans.split("/");let k=2;while(s.length<4){const x=fr(+n+k++,dn);if(!s.includes(x))s.push(x)}return shuffle(s)}
+function decOpts(ans,dp){const u=Math.pow(10,-dp),s=new Set([ans.toFixed(dp)]);let t=0;while(s.size<4&&t++<60){const v=ans+pick([1,-1,10,-10,2,-2,5,-5])*u;if(v>=0)s.add(v.toFixed(dp))}let k=1;while(s.size<4)s.add((ans+k++*u).toFixed(dp));return shuffle([...s])}
+const gens={
+times(d){
+  const[lo,hi]=[[2,6],[3,12],[3,12]][d];
+  if(d===2&&Math.random()<.6){const a=R(12,25),b=R(3,9);return Math.random()<.5?{q:`${a} × ${b} = ?`,ans:a*b,opts:numOpts(a*b,10),why:`${a} × ${b}: ${a*b-(a%10)*b} (tens) + ${(a%10)*b} (ones) = ${a*b}.`}:{q:`${a*b} ÷ ${b} = ?`,ans:a,opts:numOpts(a,5),why:`${b} × ${a} = ${a*b}, so ${a*b} ÷ ${b} = ${a}.`}}
+  const a=R(lo,hi),b=R(lo,hi);
+  if(Math.random()<.6)return{q:`${a} × ${b} = ?`,ans:a*b,opts:numOpts(a*b,8),why:`${a} groups of ${b} makes ${a*b}.`};
+  return{q:`${a*b} ÷ ${b} = ?`,ans:a,opts:numOpts(a,4),why:`${b} × ${a} = ${a*b}, so ${a*b} ÷ ${b} = ${a}.`};
+},
+fractions(d){
+  const same=(ds,sub)=>{const dd=pick(ds),a=R(1,dd-3),b=R(1,dd-a-1),x=a+b;
+    return sub?{q:`${fr(x,dd)} − ${fr(a,dd)} = ?`,ans:fr(b,dd),opts:fo(fr(b,dd),[fr(b,dd*2),fr(b+1,dd),fr(Math.max(1,b-1),dd)]),why:`Keep the bottom number ${dd}. Subtract the tops: ${x} − ${a} = ${b}.`}
+    :{q:`${fr(a,dd)} + ${fr(b,dd)} = ?`,ans:fr(x,dd),opts:fo(fr(x,dd),[fr(x,dd*2),fr(x+1,dd),fr(Math.max(1,x-1),dd)]),why:`Keep the bottom number ${dd}. Add the tops: ${a} + ${b} = ${x}.`}};
+  const eq=(dm,km)=>{const dn=R(2,dm),n=R(1,dn-1),k=R(2,km);return{q:`${fr(n,dn)} = ?/${dn*k}`,ans:n*k,opts:numOpts(n*k,4),why:`${dn} × ${k} = ${dn*k}, so multiply the top by ${k} too: ${n} × ${k} = ${n*k}.`}};
+  if(d===0)return Math.random()<.6?same([4,5,6,10],Math.random()<.3):eq(4,3);
+  if(d===1)return Math.random()<.5?same([5,6,8,10,12],Math.random()<.4):eq(5,5);
+  const t=Math.random();
+  if(t<.45){const dn=pick([2,3,4,5,6]),a=R(1,dn-1),b=R(1,2*dn-2*a),s=2*a+b;
+    return{q:`${fr(a,dn)} + ${fr(b,dn*2)} = ?`,ans:fr(s,dn*2),opts:fo(fr(s,dn*2),[fr(a+b,dn*3),fr(a+b,dn*2),fr(s+1,dn*2)]),why:`Match the bottoms: ${fr(a,dn)} = ${fr(2*a,dn*2)}. Then ${2*a} + ${b} = ${s}, over ${dn*2}.`}}
+  return t<.75?same([8,10,12,15],Math.random()<.5):eq(8,9);
+},
+decimals(d){
+  if(d===0){const A=R(5,60),B=R(5,60),sub=Math.random()<.4&&A!==B,hi=Math.max(A,B),lo=Math.min(A,B);
+    return sub?{q:`${(hi/10).toFixed(1)} − ${(lo/10).toFixed(1)} = ?`,ans:(hi-lo)/10,opts:decOpts((hi-lo)/10,1),why:`Line up the decimal points. ${hi} tenths − ${lo} tenths = ${hi-lo} tenths = ${((hi-lo)/10).toFixed(1)}.`}
+    :{q:`${(A/10).toFixed(1)} + ${(B/10).toFixed(1)} = ?`,ans:(A+B)/10,opts:decOpts((A+B)/10,1),why:`${A} tenths + ${B} tenths = ${A+B} tenths = ${((A+B)/10).toFixed(1)}.`}}
+  if(d===1||Math.random()<.4){const A=R(100,900),B=R(100,900);
+    return Math.random()<.5?{q:`${(A/100).toFixed(2)} + ${(B/100).toFixed(2)} = ?`,ans:(A+B)/100,opts:decOpts((A+B)/100,2),why:`Line up the decimal points and add: ${((A+B)/100).toFixed(2)}.`}
+    :{q:`${(Math.max(A,B)/100).toFixed(2)} − ${(Math.min(A,B)/100).toFixed(2)} = ?`,ans:Math.abs(A-B)/100,opts:decOpts(Math.abs(A-B)/100,2),why:`Line up the decimal points and subtract: ${(Math.abs(A-B)/100).toFixed(2)}.`}}
+  const A=R(12,95),n=R(3,9);
+  return Math.random()<.5?{q:`${(A/10).toFixed(1)} × ${n} = ?`,ans:A*n/10,opts:decOpts(A*n/10,1),why:`${A} tenths × ${n} = ${A*n} tenths = ${(A*n/10).toFixed(1)}.`}
+  :{q:`${(A*n/10).toFixed(1)} ÷ ${n} = ?`,ans:A/10,opts:decOpts(A/10,1),why:`${A*n} tenths ÷ ${n} = ${A} tenths = ${(A/10).toFixed(1)}.`};
+},
+percent(d){
+  const p=pick([[10,50,100],[10,20,25,50,75],[5,15,30,35,45,60,80]][d]),base=20*R(d===0?1:2,d===2?20:10),ans=p*base/100;
+  return{q:`${p}% of ${base} = ?`,ans,opts:numOpts(ans,Math.max(3,Math.round(ans/4))),why:`${p}% means ${p} out of 100. ${p}/100 × ${base} = ${ans}.`};
+},
+shapes(d){
+  const m=[8,15,25][d],t=R(0,d===0?2:4),a=R(3,m),b=R(3,Math.min(m,12));
+  if(t===0)return{q:`A rectangle is ${a} cm long and ${b} cm wide. What is its area (cm²)?`,word:1,ans:a*b,opts:numOpts(a*b,8),why:`Area = length × width = ${a} × ${b} = ${a*b}.`};
+  if(t===1)return{q:`A rectangle is ${a} cm long and ${b} cm wide. What is its perimeter (cm)?`,word:1,ans:2*(a+b),opts:numOpts(2*(a+b),6),why:`Add all four sides: ${a} + ${b} + ${a} + ${b} = ${2*(a+b)}.`};
+  if(t===2)return{q:`A square has sides of ${a} cm. What is its perimeter (cm)?`,word:1,ans:4*a,opts:numOpts(4*a,6),why:`A square has 4 equal sides: 4 × ${a} = ${4*a}.`};
+  if(t===3)return{q:`A rectangle has an area of ${a*b} cm² and is ${a} cm long. How wide is it (cm)?`,word:1,ans:b,opts:numOpts(b,4),why:`Area ÷ length = width: ${a*b} ÷ ${a} = ${b}.`};
+  return{q:`A rectangle has a perimeter of ${2*(a+b)} cm and is ${a} cm long. How wide is it (cm)?`,word:1,ans:b,opts:numOpts(b,4),why:`${2*(a+b)} ÷ 2 = ${a+b} for one length plus one width. ${a+b} − ${a} = ${b}.`};
+},
+patterns(d){
+  const t=d===2?R(0,2):0;
+  if(d===2&&t>0){
+    if(t===1){const s=R(1,4),r=pick([2,3]),v=[0,1,2,3].map(k=>s*Math.pow(r,k)),n=s*Math.pow(r,4);return{q:`${v.join(", ")}, ?`,word:1,ans:n,opts:numOpts(n,Math.max(4,r*3)),why:`Each number is ×${r} the one before. ${v[3]} × ${r} = ${n}.`}}
+    const s=R(2,20),x=R(2,6),y=R(7,12),v=[s,s+x,s+x+y,s+2*x+y,s+2*x+2*y],n=s+3*x+2*y;return{q:`${v.join(", ")}, ?`,word:1,ans:n,opts:numOpts(n,6),why:`The pattern is +${x}, +${y}, +${x}, +${y}… Next is +${x}: ${v[4]} + ${x} = ${n}.`};
+  }
+  const step=d===0?R(2,5):R(3,12),down=d>0&&Math.random()<.4,s=down?R(60,120):R(1,40),sg=down?-1:1;
+  const v=[0,1,2,3].map(k=>s+sg*step*k),n=s+sg*step*4;
+  return{q:`${v.join(", ")}, ?`,word:1,ans:n,opts:numOpts(n,6),why:`The rule is ${down?"−":"+"}${step} each time. ${v[3]} ${down?"−":"+"} ${step} = ${n}.`};
+},
+negatives(d){
+  const nn=[10,20,40][d],a=R(2,nn),b=R(2,nn),c=R(2,9),e=R(2,9);
+  const f=[
+   ()=>{const x=Math.min(a,b),y=Math.max(a,b);return{q:`It is ${x}°C. The temperature drops by ${y}°. What is the new temperature (°C)?`,word:1,ans:x-y,why:`${x} − ${y} goes ${y-x} below zero, so ${x-y}.`}},
+   ()=>({q:`−${a} + ${b} = ?`,ans:b-a,why:`Start at −${a} on the number line and move ${b} to the right.`}),
+   ()=>({q:`−${a} − ${b} = ?`,ans:-a-b,why:`Moving left from −${a} by ${b} goes further down: −${a+b}.`}),
+   ()=>({q:`${a} + (−${b}) = ?`,ans:a-b,why:`Adding a negative is the same as subtracting: ${a} − ${b} = ${a-b}.`}),
+   ()=>({q:`−${a} − (−${b}) = ?`,ans:b-a,why:`Subtracting a negative is the same as adding: −${a} + ${b} = ${b-a}.`}),
+   ()=>({q:`${c} × (−${e}) = ?`,ans:-c*e,why:`A positive times a negative is negative: ${c} × ${e} = ${c*e}, so −${c*e}.`})
+  ][d===0?pick([0,1,2]):d===1?pick([0,1,2,3,4]):pick([1,2,3,4,5,5])]();
+  f.opts=numOpts(f.ans,Math.max(4,Math.round(nn/4)),true);return f;
+},
+story(d){
+  const L=[[3,6],[3,9],[6,15]][d],n=pick(names),t=R(0,d===0?2:3);
+  if(t===0){const a=R(...L),b=R(...L)+3,c=R(5,10*(d+1)),tot=a*b;return{q:`${n} has ${a} boxes with ${b} stickers in each. ${n} gives away ${c}. How many stickers are left?`,word:1,ans:tot-c,opts:numOpts(tot-c,6),why:`${a} × ${b} = ${tot}. Then ${tot} − ${c} = ${tot-c}.`}}
+  if(t===1){const k=R(...L),each=R(4,12),left=R(0,k-1);return{q:`${n} shares ${k*each+left} cookies equally among ${k} friends. How many cookies does each friend get? (Extra cookies stay in the jar.)`,word:1,ans:each,opts:numOpts(each,3),why:`${k*each+left} ÷ ${k} = ${each}${left?` with ${left} left over`:""}.`}}
+  if(t===2){const p=R(...L),q=R(...L),cost=R(2,9);return{q:`Tickets cost ${cost} coins each. ${n} buys ${p} tickets and a friend buys ${q}. How many coins do they spend in total?`,word:1,ans:cost*(p+q),opts:numOpts(cost*(p+q),8),why:`${p} + ${q} = ${p+q} tickets. ${p+q} × ${cost} = ${cost*(p+q)}.`}}
+  const p=R(8,25),q=R(L[0],L[1]+3),left=R(10,60);return{q:`${n}’s book has ${p*q+left} pages. ${n} reads ${p} pages a day for ${q} days. How many pages are left?`,word:1,ans:left,opts:numOpts(left,8),why:`${p} × ${q} = ${p*q} pages read. ${p*q+left} − ${p*q} = ${left}.`};
+}};
+const levels=[
+ {id:"times",name:"Times tables",sub:"Multiply and divide fast",icon:"×",c:"#6c4df6"},
+ {id:"fractions",name:"Fractions",sub:"Add, subtract and match",icon:"½",c:"#1fa77a"},
+ {id:"decimals",name:"Decimals",sub:"Tenths and hundredths",icon:".5",c:"#2f7de1"},
+ {id:"percent",name:"Percentages",sub:"Find a part of a number",icon:"%",c:"#c2379b"},
+ {id:"shapes",name:"Area and perimeter",sub:"Rectangles and squares",icon:"▭",c:"#e8453c"},
+ {id:"patterns",name:"Number patterns",sub:"Spot the rule, find the next",icon:"…",c:"#0f8f9f"},
+ {id:"negatives",name:"Negative numbers",sub:"Go below zero",icon:"−",c:"#4a5b7a"},
+ {id:"story",name:"Word problems",sub:"Read, think, solve",icon:"?",c:"#d98b00"}];
+const DN=["Easy","Medium","Hard"];
+let diff=1;
+const $=id=>document.getElementById(id);
+let lvl,i,score,streak,best,hasAnswered;
+const TOTAL=10;
+let soundOn=true,ac=null;
+function tone(f,t0,dur,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f[0],ac.currentTime+t0);if(f[1])o.frequency.exponentialRampToValueAtTime(f[1],ac.currentTime+t0+dur);g.gain.setValueAtTime(0.0001,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,ac.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t0+dur);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur+.05)}
+function sfx(ok,st){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ if(ok){tone([523],0,.12,'triangle',.25);tone([659],.1,.12,'triangle',.25);tone([784],.2,.22,'triangle',.25);if(st>=3)tone([1047],.32,.3,'triangle',.22)}
+ else{tone([220,110],0,.35,'sawtooth',.18);tone([165,82],.12,.35,'sawtooth',.14)}}catch(e){}}
+$("menu").innerHTML=levels.map(l=>`<button class="lvl" data-id="${l.id}"><span class="ic" style="background:${l.c}">${l.icon}</span><span><b>${l.name}</b><small>${l.sub}</small></span></button>`).join("");
+function show(id){["home","game","end"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
+function start(id){lvl=id;i=0;score=0;streak=0;best=0;show("game");ask()}
+function ask(){
+  hasAnswered=false;
+  const g=gens[lvl](diff);if(typeof g.ans==="number"&&typeof g.opts[0]==="string")g.ans=g.opts.find(x=>+x===g.ans);cur=g;
+  $("prog").style.width=(i/TOTAL*100)+"%";
+  $("streak").textContent="Streak "+streak;
+  const q=$("q");q.textContent=g.q;q.classList.toggle("word",!!g.word);
+  $("opts").innerHTML=g.opts.map((o,k)=>`<button class="opt" data-k="${k}">${String(o).replace(/^-/,"−")}</button>`).join("");
+  $("fb").className="fb";$("next").classList.add("hide");
+}
+let cur;
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||hasAnswered)return;hasAnswered=true;
+  const k=+b.dataset.k,right=cur.opts[k]===cur.ans;
+  document.querySelectorAll(".opt").forEach((x,n)=>{x.disabled=true;if(cur.opts[n]===cur.ans)x.classList.add("ok")});
+  if(right){score++;streak++;best=Math.max(best,streak)}else{b.classList.add("no");streak=0}
+  sfx(right,streak);
+  const praise=right?(streak>=3?`${streak} in a row!`:pick(["Correct!","Nice one!","Yes!"])):"Not quite.";
+  const fb=$("fb");fb.className="fb show pop";fb.innerHTML=`<b>${praise}</b>${cur.why}`;
+  $("streak").textContent="Streak "+streak;
+  i++;$("prog").style.width=(i/TOTAL*100)+"%";
+  const n=$("next");n.textContent=i>=TOTAL?"See my stars":"Next question";n.classList.remove("hide");n.focus();
+});
+$("next").onclick=()=>{i>=TOTAL?finish():ask()};
+function finish(){
+  show("end");
+  const st=score>=9?3:score>=7?2:score>=5?1:0;
+  $("stars").textContent="★".repeat(st)+"☆".repeat(3-st);
+  $("stars").setAttribute("aria-label",st+" out of 3 stars");
+  $("score").textContent=`${score} / ${TOTAL}`;
+  $("msg").textContent=(st===3?"Amazing work!":st===2?"Great job!":st===1?"Good start. Try again for more stars.":"Every mistake is practice. Give it another go!")+` Longest streak: ${best}. (${DN[diff]})`;
+}
+$("diff").onclick=e=>{const b=e.target.closest("button");if(!b)return;diff=+b.dataset.d;document.querySelectorAll("#diff button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("menu").onclick=e=>{const b=e.target.closest(".lvl");if(b)start(b.dataset.id)};
+$("snd").onclick=()=>{soundOn=!soundOn;const s=$("snd");s.textContent=soundOn?"🔊":"🔇";s.setAttribute("aria-pressed",soundOn);s.setAttribute("aria-label",soundOn?"Sound on":"Sound off");if(soundOn)sfx(true,0)};
+$("again").onclick=()=>start(lvl);
+$("home2").onclick=()=>show("home");
+$("quit").onclick=()=>show("home");
+</script>
+</body>
+</html>
